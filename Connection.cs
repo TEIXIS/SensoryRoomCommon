@@ -20,9 +20,9 @@ public class Connection : MonoBehaviour
     public LANDiscovery lanDiscovery;
 	public State state;
 
-    private NetworkStream stream;
+    public NetworkStream stream;
 	private byte[] buffer = new byte[1024];
-	private bool connected = false;
+	public bool connected = false;
 
 	public readonly ConcurrentQueue<Action> actionQueue = new();
 	private readonly ConcurrentQueue<Thread> connectionThreads = new();
@@ -155,10 +155,6 @@ public class Connection : MonoBehaviour
 			Debug.LogError("Error sending message: " + e.Message);
 			CloseConnection();
 			lanDiscovery.ResetState();
-		}
-		finally 
-		{
-			CloseConnection();
 		}
 	}
 
