@@ -166,9 +166,9 @@ public class Connection : MonoBehaviour
 	{
 		try
 		{
-			int bytesRead = stream.Read(buffer, 0, buffer.Length);
+			int bytesRead = 0;
 
-			if (bytesRead > 0)
+			while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) != 0)
 			{
 				string msg = Encoding.ASCII.GetString(buffer, 0, bytesRead);
 				Debug.Log("Received message: " + msg);
