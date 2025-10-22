@@ -7,17 +7,37 @@ public class UIState : MonoBehaviour
 
 	public Button button1;
 
+	public static bool applyingFromNetwork = false;
+
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
-    {
-        
-    }
+	{
+		// TODO: do this for all buttons on an array when adding more buttons
+		button1.onClick.AddListener(() => 
+		{
+			if (applyingFromNetwork)
+				return;
+			SendUpdate("button", "1", "click", "true"); 
+		});
+	}
 
-    // Update is called once per frame
-    void Update()
+	void SendUpdate(string type, string element, string property, string value)
+	{
+		UpdateMessage msg = new();
+		msg.type = type;
+		msg.element = element;
+		msg.property = property;
+		msg.value = value;
+		connection.Send(JsonUtility.ToJson(msg));
+	}
+
+	// Update is called once per frame
+	void Update()
     {
 		if (connection.messageQueue.TryDequeue(out var update))
 		{
+			applyingFromNetwork = true;
+
 			// Process action
 			switch (update.type) 
 			{
@@ -28,6 +48,8 @@ public class UIState : MonoBehaviour
 					Debug.LogError("Unrecognized option.");
 					break;
 			}
+
+			applyingFromNetwork = false;
 		}
 	}
 
