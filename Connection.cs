@@ -146,6 +146,9 @@ public class Connection : MonoBehaviour
 
 	public void Send(string msg)
 	{
+		if (!connected)
+			return;
+
 		try
 		{
 			byte[] msgBytes = Encoding.ASCII.GetBytes(msg);
