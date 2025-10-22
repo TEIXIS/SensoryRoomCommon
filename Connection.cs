@@ -6,6 +6,15 @@ using System.Threading;
 using System.Net;
 using System.Collections.Concurrent;
 
+[Serializable]
+public class UpdateMessage 
+{
+	public string type;
+	public string element;
+	public string property;
+	public string value;
+}
+
 public class Connection : MonoBehaviour
 {
 	public int serverPort = 5000;
@@ -18,13 +27,12 @@ public class Connection : MonoBehaviour
 
     public Side side;
     public LANDiscovery lanDiscovery;
-	public State state;
 
     public NetworkStream stream;
 	private byte[] buffer = new byte[1024];
 	public bool connected = false;
 
-	public readonly ConcurrentQueue<Action> actionQueue = new();
+	public readonly ConcurrentQueue<UpdateMessage> messageQueue = new();
 	private readonly ConcurrentQueue<Thread> connectionThreads = new();
 
 	// If client
@@ -169,11 +177,8 @@ public class Connection : MonoBehaviour
 				string msg = Encoding.ASCII.GetString(buffer, 0, bytesRead);
 				Debug.Log("Received message: " + msg);
 
-				// Hardcode cube change here
-				if (msg.Equals("changecolor"))
-				{
-					actionQueue.Enqueue(ChangeColorCube);
-				}
+				UpdateMessage updateMessage = JsonUtility.FromJson<UpdateMessage>(msg);
+				messageQueue.Enqueue(updateMessage);
 			}
 		}
 		catch (Exception e)
@@ -199,22 +204,10 @@ public class Connection : MonoBehaviour
 				ConnectToServer();
             }
         }
-        else if (side == Side.Server) 
-        {
-			while (actionQueue.TryDequeue(out var action))
-			{
-				action.Invoke();
-			}
-		}
     }
 
 	private void OnApplicationQuit()
 	{
 		CloseConnection();
-	}
-
-	private void ChangeColorCube() 
-	{
-		state.ChangeColorCube();
 	}
 }
