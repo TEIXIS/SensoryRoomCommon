@@ -6,6 +6,7 @@ public class UIState : MonoBehaviour
 	public Connection connection;
 
 	public Button button1;
+	public Dropdown dropdown1;
 
 	public static bool applyingFromNetwork = false;
 
@@ -18,6 +19,12 @@ public class UIState : MonoBehaviour
 			if (applyingFromNetwork)
 				return;
 			SendUpdate("button", "1", "click", "true"); 
+		});
+		dropdown1.onValueChanged.AddListener((int value) =>
+		{
+			if (applyingFromNetwork)
+				return;
+			SendUpdate("dropdown", "1", "value", value.ToString());
 		});
 	}
 
@@ -43,6 +50,9 @@ public class UIState : MonoBehaviour
 			{
 				case "button":
 					ManageButtonChange(update);
+					break;
+				case "dropdown":
+					ManageDropdownChange(update);
 					break;
 				default:
 					Debug.LogError("Unrecognized option.");
@@ -71,6 +81,29 @@ public class UIState : MonoBehaviour
 				if (msg.value.Equals("true")) 
 				{
 					button.onClick.Invoke();
+				}
+				break;
+		}
+	}
+
+	void ManageDropdownChange(UpdateMessage msg)
+	{
+		switch (msg.element)
+		{
+			case "1":
+				ManageDropdownChangeProperty(msg, dropdown1);
+				break;
+		}
+	}
+
+	void ManageDropdownChangeProperty(UpdateMessage msg, Dropdown dropdown)
+	{
+		switch (msg.property)
+		{
+			case "value":
+				if (msg.value.Equals("true"))
+				{
+					dropdown.onValueChanged.Invoke(int.Parse(msg.value));
 				}
 				break;
 		}
