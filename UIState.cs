@@ -1,12 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class UIState : MonoBehaviour
 {
 	public Connection connection;
 
 	public Button button1;
-	public Dropdown dropdown1;
+	public TMP_Dropdown dropdown1;
 
 	public static bool applyingFromNetwork = false;
 
@@ -96,7 +97,7 @@ public class UIState : MonoBehaviour
 		}
 	}
 
-	void ManageDropdownChangeProperty(UpdateMessage msg, Dropdown dropdown)
+	void ManageDropdownChangeProperty(UpdateMessage msg, TMP_Dropdown dropdown)
 	{
 		switch (msg.property)
 		{
