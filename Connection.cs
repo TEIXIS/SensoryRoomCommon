@@ -77,6 +77,7 @@ public class Connection : MonoBehaviour
 			{
 				TcpClient tcpClient = tcpListener.AcceptTcpClient();
 				Debug.Log("Client connected");
+				connected = true;
 
 				stream = tcpClient.GetStream();
 				Thread thread = new(() => Receive());
@@ -131,6 +132,7 @@ public class Connection : MonoBehaviour
 				return;
 
 			runningServer = false;
+			connected = false;
 			tcpListener.Stop();
 			listener.Join();
 
