@@ -102,10 +102,9 @@ public class UIState : MonoBehaviour
 		switch (msg.property)
 		{
 			case "value":
-				if (msg.value.Equals("true"))
-				{
-					dropdown.onValueChanged.Invoke(int.Parse(msg.value));
-				}
+				dropdown.value = int.Parse(msg.value);
+				dropdown.onValueChanged.Invoke(int.Parse(msg.value));
+				dropdown.RefreshShownValue();
 				break;
 		}
 	}
