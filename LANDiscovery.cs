@@ -6,10 +6,23 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 
+/*
+ Script that allows two devices to find eachother on a local network. One acts as the discovery server, broadcasting its local
+ IP address and a name to identify itself, the other listens to these broadcasts and publicly stores the received IP to connect 
+ via sockets from a different component. 
+
+ To developers using this script, only the public variables should matter.
+ */
+
 public class LANDiscovery : MonoBehaviour
 {
+    // Has to match in the server and client. Irrelevant otherwise.
     public int port = 56566;
+
+    // Time in seconds between broadcasts.
     public float broadcastInterval = 1.0f;
+
+    // Name of this specific application, sent alongside the local IP to identify this app.
     public string serverName = "test";
 
     public enum Side
@@ -18,17 +31,27 @@ public class LANDiscovery : MonoBehaviour
         Client
     };
 
+    // Server: broadcasts itself, so clients can discover it and connect to it.
+    // Client: listens to broadcasts and obtains the local IP address + name.
     public Side side;
 
-    private UdpClient client;
+
+    // If client: the last IP address discovered.
+	public string discoveredIP = "";
+
+    // If client: the last name discovered.
+	public string discoveredName = "";
+
+
+	/*  Implementation    */
+	private UdpClient client;
     private Thread listener;
 
     private bool listening;
     private bool broadcasting;
 
     private volatile bool discovered = false;
-    public string discoveredIP = "";
-    public string discoveredName = "";
+    
 
     public void ResetState()
     {
@@ -39,6 +62,7 @@ public class LANDiscovery : MonoBehaviour
             StartBroadcast();
     }
 
+    // Client: returns true if a server has been discovered.
     public bool DiscoveredServer()
     {
         if (side == Side.Server)
@@ -88,7 +112,7 @@ public class LANDiscovery : MonoBehaviour
 
     private void Broadcast()
     {
-        // Send server details, for now IP and a "name". This name should be unique to tell multiple VR users apart
+        // Send server details, for now IP and a "name". This name should be unique to tell multiple apps apart.
         try
         {
             string localIP = GetLocalIPAddress();
@@ -157,7 +181,7 @@ public class LANDiscovery : MonoBehaviour
                 }
             }
         }
-        catch (System.Threading.ThreadAbortException e)
+        catch (System.Threading.ThreadAbortException)
         {
 
         }

@@ -6,18 +6,49 @@ using System.Threading;
 using System.Net;
 using System.Collections.Concurrent;
 
+/* Class used specifically in the SensoryRoom application to send and receive UI updates 
+ 
+ Allows to easily encode updates like these examples:
+ a) "set button 2's property "clicked" to true"
+ b) "set dropdown 0's current value to 1"
+ */
 [Serializable]
 public class UpdateMessage 
 {
+	// What type of UI component? [button/bropdown/etc]
 	public string type;
+
+	// Which specific element in the scene of that type? [0/1/2/...]
 	public string element;
+
+	// What property of that UI element is to be modified? [clicked/value/selected/etc]
 	public string property;
+
+	// To what value is the value of the UI element being updated to? [true/false/2/3/"hello"/etc]
 	public string value;
 }
 
+/*
+ Script that communicates Unity apps using C# sockets.
+ The client side waits until its LANDiscovery component finds any server app and connects to it.
+ The server side just waits for clients to connect.
+
+ Messages are sent in JSON format by serializing the UpdateMessage class above. Any other class can be sent with only a small
+ modification to this script.
+
+ The client side can send messages with the Send() method, that directly accepts a string. 
+ By using JsonUtility.ToJson() this is easily done.
+
+ The server side receives messages and stores them in the messageQueue, accessible from other scripts.
+ */
+
 public class Connection : MonoBehaviour
 {
+	// Has to match on both sides.
 	public int serverPort = 5000;
+
+	// Received messages are stored here, already in C# class format, not JSON.
+	public readonly ConcurrentQueue<UpdateMessage> messageQueue = new();
 
 	public enum Side
 	{
@@ -32,7 +63,7 @@ public class Connection : MonoBehaviour
 	private byte[] buffer = new byte[1024];
 	public bool connected = false;
 
-	public readonly ConcurrentQueue<UpdateMessage> messageQueue = new();
+	// Only for proper clean up
 	private readonly ConcurrentQueue<Thread> connectionThreads = new();
 
 	// If client
@@ -163,6 +194,10 @@ public class Connection : MonoBehaviour
 			CloseConnection();
 			lanDiscovery.ResetState();
 		}
+		catch (System.Threading.ThreadAbortException)
+		{
+
+		}
 		catch (Exception e)
 		{
 			Debug.LogError("Error sending message: " + e.Message);
@@ -185,6 +220,10 @@ public class Connection : MonoBehaviour
 				UpdateMessage updateMessage = JsonUtility.FromJson<UpdateMessage>(msg);
 				messageQueue.Enqueue(updateMessage);
 			}
+		}
+		catch (System.Threading.ThreadAbortException)
+		{
+
 		}
 		catch (Exception e)
 		{

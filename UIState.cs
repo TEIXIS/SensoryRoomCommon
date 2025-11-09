@@ -9,6 +9,10 @@ public class UIState : MonoBehaviour
 	public Button button1;
 	public TMP_Dropdown dropdown1;
 
+	public GameObject mainCanvas;
+	public GameObject lightCanvas;
+	public GameObject audioCanvas;
+
 	public static bool applyingFromNetwork = false;
 
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
