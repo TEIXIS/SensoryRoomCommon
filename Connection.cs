@@ -140,8 +140,12 @@ public class Connection : MonoBehaviour
 		{
 			try
 			{
-				stream.Close();
-				tcpClient.Close();
+				if (stream != null)
+					stream.Close();
+
+				if (tcpClient != null)
+					tcpClient.Close();
+
 				connected = false;
 				
 				while (!connectionThreads.IsEmpty)
@@ -154,7 +158,7 @@ public class Connection : MonoBehaviour
 			}
 			catch (Exception e)
 			{
-				Debug.LogError("Error closing connection: " + e.Message);
+				Debug.LogError("Error closing connection: " + e.Message;
 			}
 		}
 		else if (side == Side.Server) 
