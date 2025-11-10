@@ -158,7 +158,7 @@ public class Connection : MonoBehaviour
 			}
 			catch (Exception e)
 			{
-				Debug.LogError("Error closing connection: " + e.Message;
+				Debug.LogError("Error closing connection: " + e.Message);
 			}
 		}
 		else if (side == Side.Server) 
