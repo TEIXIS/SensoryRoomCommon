@@ -229,6 +229,10 @@ public class Connection : MonoBehaviour
 		{
 
 		}
+		catch (System.IO.IOException) 
+		{
+			// Caused when the thread is aborted
+		}
 		catch (Exception e)
 		{
 			Debug.LogError("Error receiving message: " + e.Message);
