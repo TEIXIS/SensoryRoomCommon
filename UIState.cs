@@ -18,11 +18,13 @@ public class UIState : MonoBehaviour
 	{
 		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
+			// To capture the specific value of i instead of the i variable
+			int button_index = i;
 			soundButtons[i].onClick.AddListener(() =>
 			{
 				if (applyingFromNetwork)
 					return;
-				SendUpdate("sound", i.ToString(), "click", "true");
+				SendUpdate("sound", button_index.ToString(), "click", "true");
 			});
 		}
 
