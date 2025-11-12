@@ -16,7 +16,7 @@ public class UIState : MonoBehaviour
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
 	{
-		for (int i = 0; i < soundButtons.Length; i++) 
+		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
 			soundButtons[i].onClick.AddListener(() =>
 			{
