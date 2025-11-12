@@ -9,15 +9,23 @@ public class UIState : MonoBehaviour
 	public Button button1;
 	public TMP_Dropdown dropdown1;
 
-	public GameObject mainCanvas;
-	public GameObject lightCanvas;
-	public GameObject audioCanvas;
+	public Button[] soundButtons;
 
 	public static bool applyingFromNetwork = false;
 
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
 	{
+		for (int i = 0; i < soundButtons.Length; i++) 
+		{
+			soundButtons[i].onClick.AddListener(() =>
+			{
+				if (applyingFromNetwork)
+					return;
+				SendUpdate("sound", i.ToString(), "click", "true");
+			});
+		}
+
 		// TODO: do this for all buttons on an array when adding more buttons
 		button1.onClick.AddListener(() => 
 		{
@@ -56,6 +64,9 @@ public class UIState : MonoBehaviour
 				case "button":
 					ManageButtonChange(update);
 					break;
+				case "sound":
+					ManageSoundButton(update);
+					break;
 				case "dropdown":
 					ManageDropdownChange(update);
 					break;
@@ -89,6 +100,12 @@ public class UIState : MonoBehaviour
 				}
 				break;
 		}
+	}
+
+	void ManageSoundButton(UpdateMessage msg) 
+	{
+		int element = int.Parse(msg.element);
+		soundButtons[element].onClick.Invoke();
 	}
 
 	void ManageDropdownChange(UpdateMessage msg)
