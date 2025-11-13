@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class UIManager : MonoBehaviour
 {
+    public GameObject connectionCanvas;
     public GameObject mainCanvas;
     public GameObject lightCanvas;
     public GameObject soundCanvas;
@@ -9,7 +10,10 @@ public class UIManager : MonoBehaviour
 
 	private void Start()
 	{
-        GoToMainCanvas();
+        if (connectionCanvas == null)
+            GoToMainCanvas();
+        else
+            GoToConnectionCanvas();
 	}
 
 	public void ShowCanvas(GameObject canvas) 
@@ -22,6 +26,7 @@ public class UIManager : MonoBehaviour
 		canvas.SetActive(true);
     }
 
+    public void GoToConnectionCanvas() => ShowCanvas(connectionCanvas);
     public void GoToMainCanvas() => ShowCanvas(mainCanvas);
     public void GoToLightCanvas() => ShowCanvas(lightCanvas);
     public void GoToSoundCanvas() => ShowCanvas(soundCanvas);

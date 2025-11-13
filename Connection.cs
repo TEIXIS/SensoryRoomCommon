@@ -74,11 +74,14 @@ public class Connection : MonoBehaviour
 	private TcpListener tcpListener;
 	private Thread listener;
 
-	void ConnectToServer()
+	public bool ConnectToServer(string ipAddress)
 	{
 		try
 		{
-			tcpClient = new(lanDiscovery.discoveredIP, serverPort);
+			if (side != Side.Client)
+				return false;
+
+			tcpClient = new(ipAddress, serverPort);
 			stream = tcpClient.GetStream();
 
 			Debug.Log("Connected to server");
@@ -88,10 +91,12 @@ public class Connection : MonoBehaviour
 			thread.IsBackground = true;
 			thread.Start();
 			connectionThreads.Enqueue(thread);
+			return true;
 		}
 		catch (Exception e)
 		{
 			Debug.LogError("Error connecting to server: " + e.Message);
+			return false;
 		}
 	}
 
@@ -246,17 +251,6 @@ public class Connection : MonoBehaviour
 			StartServer();
 		}
 	}
-
-	void Update()
-    {
-        if (side == Side.Client)
-        {
-            if (!connected && lanDiscovery.DiscoveredServer()) 
-            {
-				ConnectToServer();
-            }
-        }
-    }
 
 	private void OnApplicationQuit()
 	{

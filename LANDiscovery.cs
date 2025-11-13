@@ -5,6 +5,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
 
 /*
  Script that allows two devices to find eachother on a local network. One acts as the discovery server, broadcasting its local
@@ -35,6 +37,8 @@ public class LANDiscovery : MonoBehaviour
     // Client: listens to broadcasts and obtains the local IP address + name.
     public Side side;
 
+    // If client: name+IP of discovered server devices.
+    public ConcurrentDictionary<string, string> discoveredServers = new();
 
     // If client: the last IP address discovered.
 	public string discoveredIP = "";
@@ -173,11 +177,9 @@ public class LANDiscovery : MonoBehaviour
 
                     Debug.Log("Discovered " + name + " as " + address);
                     discovered = true;
-                    discoveredName = name;
-                    discoveredIP = address;
 
-                    StopListening();
-                    return;
+                    // Ensures previous values are replaced
+                    discoveredServers[name] = address;
                 }
             }
         }
