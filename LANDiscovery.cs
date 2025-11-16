@@ -37,14 +37,11 @@ public class LANDiscovery : MonoBehaviour
     // Client: listens to broadcasts and obtains the local IP address + name.
     public Side side;
 
+    // Set to true to log steps.
+    public bool debug;
+
     // If client: name+IP of discovered server devices.
     public ConcurrentDictionary<string, string> discoveredServers = new();
-
-    // If client: the last IP address discovered.
-	public string discoveredIP = "";
-
-    // If client: the last name discovered.
-	public string discoveredName = "";
 
 
 	/*  Implementation    */
@@ -99,7 +96,8 @@ public class LANDiscovery : MonoBehaviour
         broadcasting = true;
 
         InvokeRepeating(nameof(Broadcast), 0.0f, broadcastInterval);
-        Debug.Log("Started LAN broadcast");
+        if (debug)
+            Debug.Log("Started LAN broadcast");
     }
 
     public void StopBroadcast()
@@ -111,7 +109,8 @@ public class LANDiscovery : MonoBehaviour
         CancelInvoke(nameof(Broadcast));
         client?.Close();
         client = null;
-        Debug.Log("Stopped LAN broadcast");
+		if (debug)
+			Debug.Log("Stopped LAN broadcast");
     }
 
     private void Broadcast()
@@ -142,7 +141,8 @@ public class LANDiscovery : MonoBehaviour
         listener = new(Listen);
         listener.IsBackground = true;
         listener.Start();
-        Debug.Log("Listening...");
+		if (debug)
+			Debug.Log("Listening...");
     }
 
     public void StopListening()
@@ -154,7 +154,8 @@ public class LANDiscovery : MonoBehaviour
         listener?.Abort();
         listener = null;
 
-        Debug.Log("Stopped listening");
+		if (debug)
+			Debug.Log("Stopped listening");
     }
 
     private void Listen()
@@ -175,7 +176,8 @@ public class LANDiscovery : MonoBehaviour
                     string name = parts[0];
                     string address = parts[1];
 
-                    Debug.Log("Discovered " + name + " as " + address);
+					if (debug)
+						Debug.Log("Discovered " + name + " as " + address);
                     discovered = true;
 
                     // Ensures previous values are replaced

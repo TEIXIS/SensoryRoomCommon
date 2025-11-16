@@ -1,6 +1,29 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
+
+/* Class used specifically in the SensoryRoom application to encode a message
+ 
+ Represents things like:
+ a) "set button 2's property "clicked" to true"
+ b) "set dropdown 0's current value to 1"
+ */
+[Serializable]
+public class UpdateMessage
+{
+	// What type of UI component? [button/bropdown/etc]
+	public string type;
+
+	// Which specific element in the scene of that type? [0/1/2/...]
+	public string element;
+
+	// What property of that UI element is to be modified? [clicked/value/selected/etc]
+	public string property;
+
+	// To what value is the value of the UI element being updated to? [true/false/2/3/"hello"/etc]
+	public string value;
+}
 
 public class UIState : MonoBehaviour
 {
@@ -43,6 +66,7 @@ public class UIState : MonoBehaviour
 		});
 	}
 
+	// Function to just encapsulate converting to a class
 	void SendUpdate(string type, string element, string property, string value)
 	{
 		UpdateMessage msg = new();
@@ -53,24 +77,24 @@ public class UIState : MonoBehaviour
 		connection.Send(JsonUtility.ToJson(msg));
 	}
 
-	// Update is called once per frame
 	void Update()
     {
 		if (connection.messageQueue.TryDequeue(out var update))
 		{
 			applyingFromNetwork = true;
+			UpdateMessage updateMessage = JsonUtility.FromJson<UpdateMessage>(update);
 
-			// Process action
-			switch (update.type) 
+			// Process update
+			switch (updateMessage.type) 
 			{
 				case "button":
-					ManageButtonChange(update);
+					ManageButtonChange(updateMessage);
 					break;
 				case "sound":
-					ManageSoundButton(update);
+					ManageSoundButton(updateMessage);
 					break;
 				case "dropdown":
-					ManageDropdownChange(update);
+					ManageDropdownChange(updateMessage);
 					break;
 				default:
 					Debug.LogError("Unrecognized option.");

@@ -6,8 +6,14 @@ public class DisplayServers : MonoBehaviour
 {
     public LANDiscovery lanDiscovery;
 	public Connection connection;
+
+	// UI panel where found servers will be displayed.
 	public Transform contentPanel;
+
+	// One of these will be put into contentPanel for each different server available.
 	public GameObject optionButton;
+
+	// Ad-hoc UI manager, only used to navigate to my main panel when a server device is selected.
 	public UIManager uiManager;
 
 
@@ -16,6 +22,7 @@ public class DisplayServers : MonoBehaviour
 
 	public void Update()
 	{
+		// Periodically remake the menu
 		timer += Time.deltaTime;
 		if (timer > maxTime)
 		{
@@ -41,6 +48,7 @@ public class DisplayServers : MonoBehaviour
 
 			button.GetComponent<Button>().onClick.AddListener(() => 
 			{
+				// Exit this menu if connected
 				if (connection.ConnectToServer(ipAddress))
 					uiManager.GoToMainCanvas();
 			});

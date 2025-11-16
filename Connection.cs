@@ -6,28 +6,6 @@ using System.Threading;
 using System.Net;
 using System.Collections.Concurrent;
 
-/* Class used specifically in the SensoryRoom application to send and receive UI updates 
- 
- Allows to easily encode updates like these examples:
- a) "set button 2's property "clicked" to true"
- b) "set dropdown 0's current value to 1"
- */
-[Serializable]
-public class UpdateMessage 
-{
-	// What type of UI component? [button/bropdown/etc]
-	public string type;
-
-	// Which specific element in the scene of that type? [0/1/2/...]
-	public string element;
-
-	// What property of that UI element is to be modified? [clicked/value/selected/etc]
-	public string property;
-
-	// To what value is the value of the UI element being updated to? [true/false/2/3/"hello"/etc]
-	public string value;
-}
-
 /*
  Script that communicates Unity apps using C# sockets.
  The client side waits until its LANDiscovery component finds any server app and connects to it.
@@ -47,8 +25,8 @@ public class Connection : MonoBehaviour
 	// Has to match on both sides.
 	public int serverPort = 5000;
 
-	// Received messages are stored here, already in C# class format, not JSON.
-	public readonly ConcurrentQueue<UpdateMessage> messageQueue = new();
+	// Received messages are stored here, in text format. If using JSON, convert them back to a class before using them.
+	public readonly ConcurrentQueue<string> messageQueue = new();
 
 	public enum Side
 	{
@@ -57,6 +35,7 @@ public class Connection : MonoBehaviour
 	};
 
     public Side side;
+	public bool debug;
     public LANDiscovery lanDiscovery;
 
     public NetworkStream stream;
@@ -84,7 +63,8 @@ public class Connection : MonoBehaviour
 			tcpClient = new(ipAddress, serverPort);
 			stream = tcpClient.GetStream();
 
-			Debug.Log("Connected to server");
+			if (debug)
+				Debug.Log("Connected to server");
 			connected = true;
 
 			Thread thread = new(() => Receive());
@@ -104,15 +84,16 @@ public class Connection : MonoBehaviour
 	{
 		tcpListener = new TcpListener(IPAddress.Any, serverPort);
 		tcpListener.Start();
-
-		Debug.Log("Started server.");
+		if (debug)
+			Debug.Log("Started server.");
 
 		while (runningServer)
 		{
 			if (tcpListener.Pending())
 			{
 				TcpClient tcpClient = tcpListener.AcceptTcpClient();
-				Debug.Log("Client connected");
+				if (debug)
+					Debug.Log("Client connected");
 				connected = true;
 
 				stream = tcpClient.GetStream();
@@ -159,7 +140,8 @@ public class Connection : MonoBehaviour
 					thread.Abort();
 				}
 
-				Debug.Log("Connection closed");
+				if (debug)
+					Debug.Log("Connection closed");
 			}
 			catch (Exception e)
 			{
@@ -182,7 +164,8 @@ public class Connection : MonoBehaviour
 				thread.Abort();
 			}
 
-			Debug.Log("Stopped server.");
+			if (debug)
+				Debug.Log("Stopped server.");
 		}
 	}
 
@@ -195,11 +178,13 @@ public class Connection : MonoBehaviour
 		{
 			byte[] msgBytes = Encoding.ASCII.GetBytes(msg);
 			stream.Write(msgBytes, 0, msgBytes.Length);
-			Debug.Log("Sent message: " + msg);
+			if (debug)
+				Debug.Log("Sent message: " + msg);
 		}
 		catch (System.IO.IOException)
 		{
-			Debug.Log("Connection closed by the other end.");
+			if (debug)
+				Debug.Log("Connection closed by the other end.");
 			CloseConnection();
 			lanDiscovery.ResetState();
 		}
@@ -224,19 +209,14 @@ public class Connection : MonoBehaviour
 			while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) != 0)
 			{
 				string msg = Encoding.ASCII.GetString(buffer, 0, bytesRead);
-				Debug.Log("Received message: " + msg);
-
-				UpdateMessage updateMessage = JsonUtility.FromJson<UpdateMessage>(msg);
-				messageQueue.Enqueue(updateMessage);
+				if (debug)
+					Debug.Log("Received message: " + msg);
+				messageQueue.Enqueue(msg);
 			}
-		}
-		catch (System.Threading.ThreadAbortException)
-		{
-
 		}
 		catch (System.IO.IOException) 
 		{
-			// Caused when the thread is aborted
+			// Caused when the thread is aborted, catch separately to avoid misleading logs
 		}
 		catch (Exception e)
 		{
