@@ -32,7 +32,14 @@ public class UIState : MonoBehaviour
 	public Button button1;
 	public TMP_Dropdown dropdown1;
 
+	[Header("Sound")]
 	public Button[] soundButtons;
+	public Button[] soundVolumeButtons;
+	public Sprite activeSprite;
+	public Sprite inactiveSprite;
+
+	[Header("Light")]
+	public Button[] lightIntensityButtons;
 
 	public static bool applyingFromNetwork = false;
 
@@ -48,6 +55,54 @@ public class UIState : MonoBehaviour
 				if (applyingFromNetwork)
 					return;
 				SendUpdate("sound", button_index.ToString(), "click", "true");
+			});
+		}
+
+		for (int i = 0; i < soundVolumeButtons.Length; ++i)
+		{
+			// To capture the specific value of i instead of the i variable
+			int button_index = i;
+			soundVolumeButtons[i].onClick.AddListener(() =>
+			{
+				if (applyingFromNetwork)
+					return;
+				SendUpdate("volume", button_index.ToString(), "click", "true");
+			});
+
+			soundVolumeButtons[i].onClick.AddListener(() =>
+			{
+				// Button 0 is the 'mute' button, with a different image that never changes
+				for (int j = 1; j < soundVolumeButtons.Length; ++j) 
+				{
+					if (j <= button_index)
+						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = activeSprite; 
+					else 
+						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = inactiveSprite;
+				}
+			});
+		}
+
+		for (int i = 0; i < lightIntensityButtons.Length; ++i)
+		{
+			// To capture the specific value of i instead of the i variable
+			int button_index = i;
+			lightIntensityButtons[i].onClick.AddListener(() =>
+			{
+				if (applyingFromNetwork)
+					return;
+				SendUpdate("intensity", button_index.ToString(), "click", "true");
+			});
+
+			lightIntensityButtons[i].onClick.AddListener(() =>
+			{
+				// Button 0 is the 'no light' button, with a different image that never changes
+				for (int j = 1; j < lightIntensityButtons.Length; ++j)
+				{
+					if (j <= button_index)
+						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = activeSprite;
+					else
+						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = inactiveSprite;
+				}
 			});
 		}
 
@@ -93,6 +148,12 @@ public class UIState : MonoBehaviour
 				case "sound":
 					ManageSoundButton(updateMessage);
 					break;
+				case "volume":
+					ManageVolumeButton(updateMessage);
+					break;
+				case "intensity":
+					ManageLightIntensityButton(updateMessage);
+					break;
 				case "dropdown":
 					ManageDropdownChange(updateMessage);
 					break;
@@ -132,6 +193,18 @@ public class UIState : MonoBehaviour
 	{
 		int element = int.Parse(msg.element);
 		soundButtons[element].onClick.Invoke();
+	}
+
+	void ManageVolumeButton(UpdateMessage msg)
+	{
+		int element = int.Parse(msg.element);
+		soundVolumeButtons[element].onClick.Invoke();
+	}
+
+	void ManageLightIntensityButton(UpdateMessage msg)
+	{
+		int element = int.Parse(msg.element);
+		lightIntensityButtons[element].onClick.Invoke();
 	}
 
 	void ManageDropdownChange(UpdateMessage msg)
