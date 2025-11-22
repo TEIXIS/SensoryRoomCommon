@@ -29,9 +29,6 @@ public class UIState : MonoBehaviour
 {
 	public Connection connection;
 
-	public Button button1;
-	public TMP_Dropdown dropdown1;
-
 	[Header("Sound")]
 	public Button[] soundButtons;
 	public Button[] soundVolumeButtons;
@@ -132,20 +129,6 @@ public class UIState : MonoBehaviour
 				}
 			});
 		}
-
-		// TODO: do this for all buttons on an array when adding more buttons
-		button1.onClick.AddListener(() => 
-		{
-			if (applyingFromNetwork)
-				return;
-			SendUpdate("button", "1", "click", "true"); 
-		});
-		dropdown1.onValueChanged.AddListener((int value) =>
-		{
-			if (applyingFromNetwork)
-				return;
-			SendUpdate("dropdown", "1", "value", value.ToString());
-		});
 	}
 
 	// Function to just encapsulate converting to a class
@@ -169,9 +152,6 @@ public class UIState : MonoBehaviour
 			// Process update
 			switch (updateMessage.type) 
 			{
-				case "button":
-					ManageButtonChange(updateMessage);
-					break;
 				case "sound":
 					ManageSoundButton(updateMessage);
 					break;
@@ -181,38 +161,12 @@ public class UIState : MonoBehaviour
 				case "intensity":
 					ManageLightIntensityButton(updateMessage);
 					break;
-				case "dropdown":
-					ManageDropdownChange(updateMessage);
-					break;
 				default:
 					Debug.LogError("Unrecognized option.");
 					break;
 			}
 
 			applyingFromNetwork = false;
-		}
-	}
-
-	void ManageButtonChange(UpdateMessage msg) 
-	{
-		switch (msg.element) 
-		{
-			case "1":
-				ManageButtonChangeProperty(msg, button1);
-				break;
-		}
-	}
-
-	void ManageButtonChangeProperty(UpdateMessage msg, Button button)
-	{
-		switch (msg.property) 
-		{
-			case "click":
-				if (msg.value.Equals("true")) 
-				{
-					button.onClick.Invoke();
-				}
-				break;
 		}
 	}
 
@@ -232,27 +186,5 @@ public class UIState : MonoBehaviour
 	{
 		int element = int.Parse(msg.element);
 		lightIntensityButtons[element].onClick.Invoke();
-	}
-
-	void ManageDropdownChange(UpdateMessage msg)
-	{
-		switch (msg.element)
-		{
-			case "1":
-				ManageDropdownChangeProperty(msg, dropdown1);
-				break;
-		}
-	}
-
-	void ManageDropdownChangeProperty(UpdateMessage msg, TMP_Dropdown dropdown)
-	{
-		switch (msg.property)
-		{
-			case "value":
-				dropdown.value = int.Parse(msg.value);
-				dropdown.onValueChanged.Invoke(int.Parse(msg.value));
-				dropdown.RefreshShownValue();
-				break;
-		}
 	}
 }
