@@ -35,8 +35,13 @@ public class UIState : MonoBehaviour
 	[Header("Sound")]
 	public Button[] soundButtons;
 	public Button[] soundVolumeButtons;
+	public Sprite volumeActiveSprite;
+	public Sprite volumeInactiveSprite;
+
 	public Sprite activeSprite;
 	public Sprite inactiveSprite;
+
+	private bool[] activeButtons;
 
 	[Header("Light")]
 	public Button[] lightIntensityButtons;
@@ -46,6 +51,8 @@ public class UIState : MonoBehaviour
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
 	{
+		activeButtons = new bool[soundButtons.Length];
+
 		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
 			// To capture the specific value of i instead of the i variable
@@ -55,6 +62,26 @@ public class UIState : MonoBehaviour
 				if (applyingFromNetwork)
 					return;
 				SendUpdate("sound", button_index.ToString(), "click", "true");
+			});
+
+			soundButtons[i].onClick.AddListener(() => 
+			{
+				// Disable all other buttons
+				for (int j = 0; j < soundButtons.Length; ++j) 
+				{
+					if (j != button_index && activeButtons[j]) 
+					{
+						activeButtons[j] = false;
+						soundButtons[j].GetComponent<Image>().sprite = inactiveSprite;
+					}
+				}
+
+				// Toggle this button
+				activeButtons[button_index] = !activeButtons[button_index];
+				if (activeButtons[button_index])
+					soundButtons[button_index].GetComponent<Image>().sprite = activeSprite;
+				else
+					soundButtons[button_index].GetComponent<Image>().sprite = inactiveSprite;
 			});
 		}
 
@@ -75,9 +102,9 @@ public class UIState : MonoBehaviour
 				for (int j = 1; j < soundVolumeButtons.Length; ++j) 
 				{
 					if (j <= button_index)
-						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = activeSprite; 
+						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = volumeActiveSprite; 
 					else 
-						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = inactiveSprite;
+						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = volumeInactiveSprite;
 				}
 			});
 		}
@@ -99,9 +126,9 @@ public class UIState : MonoBehaviour
 				for (int j = 1; j < lightIntensityButtons.Length; ++j)
 				{
 					if (j <= button_index)
-						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = activeSprite;
+						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = volumeActiveSprite;
 					else
-						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = inactiveSprite;
+						lightIntensityButtons[j].gameObject.GetComponent<Image>().sprite = volumeInactiveSprite;
 				}
 			});
 		}

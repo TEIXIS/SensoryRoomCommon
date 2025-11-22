@@ -7667,8 +7667,10 @@ MonoBehaviour:
   - {fileID: 3906403976389966751}
   - {fileID: 8524069848892383366}
   - {fileID: 636757459264303359}
-  activeSprite: {fileID: 21300000, guid: c188266415f58204c8678e6125da005a, type: 3}
-  inactiveSprite: {fileID: 21300000, guid: 71f5f99d1ff27b841b89cefd02a10de2, type: 3}
+  volumeActiveSprite: {fileID: 21300000, guid: c188266415f58204c8678e6125da005a, type: 3}
+  volumeInactiveSprite: {fileID: 21300000, guid: 71f5f99d1ff27b841b89cefd02a10de2, type: 3}
+  activeSprite: {fileID: 21300000, guid: 89100bb725ca7b944b58ac18981f1da8, type: 3}
+  inactiveSprite: {fileID: 21300000, guid: 356538c5afe6153428029afbfb9e9c67, type: 3}
   lightIntensityButtons:
   - {fileID: 7755448341871247308}
   - {fileID: 4892165898429668092}
