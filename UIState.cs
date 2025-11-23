@@ -45,6 +45,10 @@ public class UIState : MonoBehaviour
 	private bool[] activeLightButtons;
 	public Button[] lightIntensityButtons;
 
+	[Header("Environment")]
+	public Button[] environmentButtons;
+	private bool[] activeEnvironmentButtons;
+
 	public static bool applyingFromNetwork = false;
 
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -52,6 +56,7 @@ public class UIState : MonoBehaviour
 	{
 		activeSoundButtons = new bool[soundButtons.Length];
 		activeLightButtons = new bool[lightButtons.Length];
+		activeEnvironmentButtons = new bool[environmentButtons.Length];
 
 		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
@@ -164,6 +169,38 @@ public class UIState : MonoBehaviour
 				}
 			});
 		}
+
+		for (int i = 0; i < environmentButtons.Length; ++i)
+		{
+			// To capture the specific value of i instead of the i variable
+			int button_index = i;
+			environmentButtons[i].onClick.AddListener(() =>
+			{
+				if (applyingFromNetwork)
+					return;
+				SendUpdate("environment", button_index.ToString(), "click", "true");
+			});
+
+			environmentButtons[i].onClick.AddListener(() =>
+			{
+				// Disable all other buttons
+				for (int j = 0; j < environmentButtons.Length; ++j)
+				{
+					if (j != button_index && activeEnvironmentButtons[j])
+					{
+						activeEnvironmentButtons[j] = false;
+						environmentButtons[j].GetComponent<Image>().sprite = inactiveSprite;
+					}
+				}
+
+				// Toggle this button
+				activeEnvironmentButtons[button_index] = !activeEnvironmentButtons[button_index];
+				if (activeEnvironmentButtons[button_index])
+					environmentButtons[button_index].GetComponent<Image>().sprite = activeSprite;
+				else
+					environmentButtons[button_index].GetComponent<Image>().sprite = inactiveSprite;
+			});
+		}
 	}
 
 	// Function to just encapsulate converting to a class
@@ -199,6 +236,9 @@ public class UIState : MonoBehaviour
 				case "intensity":
 					ManageLightIntensityButton(updateMessage);
 					break;
+				case "environment":
+					ManageEnvironmentButton(updateMessage);
+					break;
 				default:
 					Debug.LogWarning("UIState: Unrecognized option. Received a message with an unknown UI element type.");
 					break;
@@ -230,5 +270,11 @@ public class UIState : MonoBehaviour
 	{
 		int element = int.Parse(msg.element);
 		lightIntensityButtons[element].onClick.Invoke();
+	}
+
+	void ManageEnvironmentButton(UpdateMessage msg) 
+	{
+		int element = int.Parse(msg.element);
+		environmentButtons[element].onClick.Invoke();
 	}
 }
