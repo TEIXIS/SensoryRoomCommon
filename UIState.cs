@@ -38,9 +38,11 @@ public class UIState : MonoBehaviour
 	public Sprite activeSprite;
 	public Sprite inactiveSprite;
 
-	private bool[] activeButtons;
+	private bool[] activeSoundButtons;
 
 	[Header("Light")]
+	public Button[] lightButtons;
+	private bool[] activeLightButtons;
 	public Button[] lightIntensityButtons;
 
 	public static bool applyingFromNetwork = false;
@@ -48,7 +50,8 @@ public class UIState : MonoBehaviour
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	void Start()
 	{
-		activeButtons = new bool[soundButtons.Length];
+		activeSoundButtons = new bool[soundButtons.Length];
+		activeLightButtons = new bool[lightButtons.Length];
 
 		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
@@ -66,16 +69,16 @@ public class UIState : MonoBehaviour
 				// Disable all other buttons
 				for (int j = 0; j < soundButtons.Length; ++j) 
 				{
-					if (j != button_index && activeButtons[j]) 
+					if (j != button_index && activeSoundButtons[j]) 
 					{
-						activeButtons[j] = false;
+						activeSoundButtons[j] = false;
 						soundButtons[j].GetComponent<Image>().sprite = inactiveSprite;
 					}
 				}
 
 				// Toggle this button
-				activeButtons[button_index] = !activeButtons[button_index];
-				if (activeButtons[button_index])
+				activeSoundButtons[button_index] = !activeSoundButtons[button_index];
+				if (activeSoundButtons[button_index])
 					soundButtons[button_index].GetComponent<Image>().sprite = activeSprite;
 				else
 					soundButtons[button_index].GetComponent<Image>().sprite = inactiveSprite;
@@ -103,6 +106,38 @@ public class UIState : MonoBehaviour
 					else 
 						soundVolumeButtons[j].gameObject.GetComponent<Image>().sprite = volumeInactiveSprite;
 				}
+			});
+		}
+
+		for (int i = 0; i < lightButtons.Length; ++i)
+		{
+			// To capture the specific value of i instead of the i variable
+			int button_index = i;
+			lightButtons[i].onClick.AddListener(() =>
+			{
+				if (applyingFromNetwork)
+					return;
+				SendUpdate("light", button_index.ToString(), "click", "true");
+			});
+
+			lightButtons[i].onClick.AddListener(() =>
+			{
+				// Disable all other buttons
+				for (int j = 0; j < lightButtons.Length; ++j)
+				{
+					if (j != button_index && activeLightButtons[j])
+					{
+						activeLightButtons[j] = false;
+						lightButtons[j].GetComponent<Image>().sprite = inactiveSprite;
+					}
+				}
+
+				// Toggle this button
+				activeLightButtons[button_index] = !activeLightButtons[button_index];
+				if (activeLightButtons[button_index])
+					lightButtons[button_index].GetComponent<Image>().sprite = activeSprite;
+				else
+					lightButtons[button_index].GetComponent<Image>().sprite = inactiveSprite;
 			});
 		}
 
@@ -158,11 +193,14 @@ public class UIState : MonoBehaviour
 				case "volume":
 					ManageVolumeButton(updateMessage);
 					break;
+				case "light":
+					ManageLightButton(updateMessage);
+					break;
 				case "intensity":
 					ManageLightIntensityButton(updateMessage);
 					break;
 				default:
-					Debug.LogError("Unrecognized option.");
+					Debug.LogWarning("UIState: Unrecognized option. Received a message with an unknown UI element type.");
 					break;
 			}
 
@@ -180,6 +218,12 @@ public class UIState : MonoBehaviour
 	{
 		int element = int.Parse(msg.element);
 		soundVolumeButtons[element].onClick.Invoke();
+	}
+
+	void ManageLightButton(UpdateMessage msg) 
+	{
+		int element = int.Parse(msg.element);
+		lightButtons[element].onClick.Invoke();
 	}
 
 	void ManageLightIntensityButton(UpdateMessage msg)

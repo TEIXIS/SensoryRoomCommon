@@ -517,7 +517,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -304, y: -210}
+  m_AnchoredPosition: {x: -333, y: -291}
   m_SizeDelta: {x: 230, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &450617132950158637
@@ -3833,7 +3833,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6361378114274570428
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4316,7 +4316,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &435841090848761445
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7456,8 +7456,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   connection: {fileID: 0}
-  button1: {fileID: 0}
-  dropdown1: {fileID: 0}
   soundButtons:
   - {fileID: 745396559632495708}
   - {fileID: 6622961920566267866}
@@ -7478,6 +7476,9 @@ MonoBehaviour:
   volumeInactiveSprite: {fileID: 21300000, guid: 71f5f99d1ff27b841b89cefd02a10de2, type: 3}
   activeSprite: {fileID: 21300000, guid: 89100bb725ca7b944b58ac18981f1da8, type: 3}
   inactiveSprite: {fileID: 21300000, guid: 356538c5afe6153428029afbfb9e9c67, type: 3}
+  lightButtons:
+  - {fileID: 3829282343860386410}
+  - {fileID: 4230612706964453752}
   lightIntensityButtons:
   - {fileID: 7755448341871247308}
   - {fileID: 4892165898429668092}
