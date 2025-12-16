@@ -47,6 +47,7 @@ public class Connection : MonoBehaviour
 
 	// If client
 	TcpClient tcpClient;
+	public DisplayServers displayServers;
 
 	// If server
 	private volatile bool runningServer = false;
@@ -75,6 +76,7 @@ public class Connection : MonoBehaviour
 		}
 		catch (Exception e)
 		{
+			displayServers.OnConnectionError();
 			Debug.LogError("Error connecting to server: " + e.Message);
 			return false;
 		}
@@ -183,6 +185,9 @@ public class Connection : MonoBehaviour
 		}
 		catch (System.IO.IOException)
 		{
+			if (side == Side.Client)
+				displayServers.OnDisconnectError();
+
 			if (debug)
 				Debug.Log("Connection closed by the other end.");
 			CloseConnection();

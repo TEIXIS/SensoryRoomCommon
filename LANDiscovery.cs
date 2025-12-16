@@ -57,8 +57,11 @@ public class LANDiscovery : MonoBehaviour
     public void ResetState()
     {
         discovered = false;
-        if (side == Side.Client)
+        if (side == Side.Client) 
+        {
+            discoveredServers.Clear();
             StartListening();
+        }
         else
             StartBroadcast();
     }
