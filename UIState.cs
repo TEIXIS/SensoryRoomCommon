@@ -211,8 +211,11 @@ public class UIState : MonoBehaviour
 			});
 		}
 
-		soundVolumeButtons[soundVolumeButtons.Length / 2].onClick.Invoke();
-		lightIntensityButtons[lightIntensityButtons.Length / 2].onClick.Invoke();
+		if (connection.side == Connection.Side.Server) 
+		{
+			soundVolumeButtons[soundVolumeButtons.Length / 2].onClick.Invoke();
+			lightIntensityButtons[lightIntensityButtons.Length / 2].onClick.Invoke();
+		}
 
 		connection.RegisterOnClientConnectCallback(() => SendCurrentState());
 	}
