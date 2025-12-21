@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading;
 using System.Net;
 using System.Collections.Concurrent;
+using NUnit.Framework;
+using System.Collections.Generic;
 
 /*
  Script that communicates Unity apps using C# sockets.
@@ -50,6 +52,7 @@ public class Connection : MonoBehaviour
 	public DisplayServers displayServers;
 
 	// If server
+	private List<Action> onClientConnectCallbacks = new();
 	private volatile bool runningServer = false;
 	private TcpListener tcpListener;
 	private Thread listener;
@@ -82,6 +85,11 @@ public class Connection : MonoBehaviour
 		}
 	}
 
+	public void RegisterOnClientConnectCallback(Action callback) 
+	{
+		onClientConnectCallbacks.Add(callback);
+	}
+
 	void ListenerFunc()
 	{
 		tcpListener = new TcpListener(IPAddress.Any, serverPort);
@@ -103,6 +111,9 @@ public class Connection : MonoBehaviour
 				thread.IsBackground = true;
 				thread.Start();
 				connectionThreads.Enqueue(thread);
+
+				foreach (var callback in onClientConnectCallbacks)
+					callback();
 			}
 			else
 			{
@@ -152,14 +163,6 @@ public class Connection : MonoBehaviour
 		}
 		else if (side == Side.Server) 
 		{
-			if (!runningServer)
-				return;
-
-			runningServer = false;
-			connected = false;
-			tcpListener.Stop();
-			listener.Join();
-
 			while (!connectionThreads.IsEmpty)
 			{
 				connectionThreads.TryDequeue(out var thread);
@@ -167,8 +170,28 @@ public class Connection : MonoBehaviour
 			}
 
 			if (debug)
-				Debug.Log("Stopped server.");
+				Debug.Log("Closed connection with all clients.");
 		}
+	}
+
+	void CloseServer() 
+	{
+		if (!runningServer)
+			return;
+
+		runningServer = false;
+		connected = false;
+		tcpListener.Stop();
+		listener.Join();
+
+		while (!connectionThreads.IsEmpty)
+		{
+			connectionThreads.TryDequeue(out var thread);
+			thread.Abort();
+		}
+
+		if (debug)
+			Debug.Log("Stopped server.");
 	}
 
 	public void Send(string msg)
@@ -178,7 +201,7 @@ public class Connection : MonoBehaviour
 
 		try
 		{
-			byte[] msgBytes = Encoding.ASCII.GetBytes(msg);
+			byte[] msgBytes = Encoding.ASCII.GetBytes(msg + "\n");
 			stream.Write(msgBytes, 0, msgBytes.Length);
 			if (debug)
 				Debug.Log("Sent message: " + msg);
@@ -209,14 +232,28 @@ public class Connection : MonoBehaviour
 	{
 		try
 		{
-			int bytesRead = 0;
+			var sb = new StringBuilder();
+			var buffer = new byte[1024];
 
-			while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) != 0)
+			while (true)
 			{
-				string msg = Encoding.ASCII.GetString(buffer, 0, bytesRead);
-				if (debug)
-					Debug.Log("Received message: " + msg);
-				messageQueue.Enqueue(msg);
+				int bytesRead = stream.Read(buffer, 0, buffer.Length);
+				if (bytesRead == 0)
+					break;
+
+				sb.Append(Encoding.ASCII.GetString(buffer, 0, bytesRead));
+
+				int newlineIndex;
+				while ((newlineIndex = sb.ToString().IndexOf('\n')) >= 0)
+				{
+					string line = sb.ToString(0, newlineIndex).TrimEnd('\r');
+					sb.Remove(0, newlineIndex + 1);
+
+					// line is ONE complete JSON message
+					if (debug)
+						Debug.Log("Received message: " + line);
+					messageQueue.Enqueue(line);
+				}
 			}
 		}
 		catch (System.IO.IOException) 
@@ -239,6 +276,9 @@ public class Connection : MonoBehaviour
 
 	private void OnApplicationQuit()
 	{
-		CloseConnection();
+		if (side == Side.Client)
+			CloseConnection();
+		else
+			CloseServer();
 	}
 }

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 using System;
 
 /* Class used specifically in the SensoryRoom application to encode a message
@@ -39,11 +38,14 @@ public class UIState : MonoBehaviour
 	public Sprite inactiveSprite;
 
 	private bool[] activeSoundButtons;
+	private int currentVolumeButton;
 
 	[Header("Light")]
 	public Button[] lightButtons;
 	private bool[] activeLightButtons;
 	public Button[] lightIntensityButtons;
+
+	private int currentIntensityButton;
 
 	[Header("Environment")]
 	public Button[] environmentButtons;
@@ -57,6 +59,9 @@ public class UIState : MonoBehaviour
 		activeSoundButtons = new bool[soundButtons.Length];
 		activeLightButtons = new bool[lightButtons.Length];
 		activeEnvironmentButtons = new bool[environmentButtons.Length];
+
+		currentVolumeButton = soundVolumeButtons.Length / 2;
+		currentIntensityButton = lightIntensityButtons.Length / 2;
 
 		for (int i = 0; i < soundButtons.Length; ++i) 
 		{
@@ -103,6 +108,8 @@ public class UIState : MonoBehaviour
 
 			soundVolumeButtons[i].onClick.AddListener(() =>
 			{
+				currentVolumeButton = button_index;
+
 				// Button 0 is the 'mute' button, with a different image that never changes
 				for (int j = 1; j < soundVolumeButtons.Length; ++j) 
 				{
@@ -159,6 +166,8 @@ public class UIState : MonoBehaviour
 
 			lightIntensityButtons[i].onClick.AddListener(() =>
 			{
+				currentIntensityButton = button_index;
+
 				// Button 0 is the 'no light' button, with a different image that never changes
 				for (int j = 1; j < lightIntensityButtons.Length; ++j)
 				{
@@ -201,6 +210,11 @@ public class UIState : MonoBehaviour
 					environmentButtons[button_index].GetComponent<Image>().sprite = inactiveSprite;
 			});
 		}
+
+		soundVolumeButtons[soundVolumeButtons.Length / 2].onClick.Invoke();
+		lightIntensityButtons[lightIntensityButtons.Length / 2].onClick.Invoke();
+
+		connection.RegisterOnClientConnectCallback(() => SendCurrentState());
 	}
 
 	// Function to just encapsulate converting to a class
@@ -212,6 +226,37 @@ public class UIState : MonoBehaviour
 		msg.property = property;
 		msg.value = value;
 		connection.Send(JsonUtility.ToJson(msg));
+	}
+
+	void SendCurrentState() 
+	{
+		for (int i = 0; i < activeSoundButtons.Length; ++i)
+		{
+			if (activeSoundButtons[i])
+			{
+				SendUpdate("sound", i.ToString(), "click", "true");
+			}
+		}
+
+		SendUpdate("volume", currentVolumeButton.ToString(), "click", "true");
+
+		for (int i = 0; i < activeLightButtons.Length; ++i)
+		{
+			if (activeLightButtons[i])
+			{
+				SendUpdate("light", i.ToString(), "click", "true");
+			}
+		}
+
+		SendUpdate("intensity", currentIntensityButton.ToString(), "click", "true");
+
+		for (int i = 0; i < activeEnvironmentButtons.Length; ++i)
+		{
+			if (activeEnvironmentButtons[i])
+			{
+				SendUpdate("environment", i.ToString(), "click", "true");
+			}
+		}
 	}
 
 	void Update()
