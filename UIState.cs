@@ -11,7 +11,7 @@ using System;
 [Serializable]
 public class UpdateMessage
 {
-	// What type of UI component? [button/bropdown/etc]
+	// What type of UI component? [button/dropdown/etc]
 	public string type;
 
 	// Which specific element in the scene of that type? [0/1/2/...]
