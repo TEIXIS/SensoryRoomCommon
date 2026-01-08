@@ -7,6 +7,7 @@ using System.Net;
 using System.Collections.Concurrent;
 using NUnit.Framework;
 using System.Collections.Generic;
+using Unity.Collections.LowLevel.Unsafe;
 
 /*
  Script that communicates Unity apps using C# sockets.
@@ -46,6 +47,8 @@ public class Connection : MonoBehaviour
 
 	// Only for proper clean up
 	private readonly ConcurrentQueue<Thread> connectionThreads = new();
+	private volatile bool closeRequest = false;
+	private readonly string closeString = "close";
 
 	// If client
 	TcpClient tcpClient;
@@ -249,6 +252,12 @@ public class Connection : MonoBehaviour
 					string line = sb.ToString(0, newlineIndex).TrimEnd('\r');
 					sb.Remove(0, newlineIndex + 1);
 
+					if (line.Equals(closeString)) 
+					{
+						closeRequest = true;
+						return;
+					}
+
 					// line is ONE complete JSON message
 					if (debug)
 						Debug.Log("Received message: " + line);
@@ -274,11 +283,26 @@ public class Connection : MonoBehaviour
 		}
 	}
 
+	private void Update()
+	{
+		if (closeRequest) 
+		{
+			CloseConnection();
+			closeRequest = false;
+		}
+	}
+
 	private void OnApplicationQuit()
 	{
-		if (side == Side.Client)
+		if (side == Side.Client) 
+		{
+			Send(closeString);
 			CloseConnection();
-		else
+		}
+		else 
+		{
+			Send(closeString);
 			CloseServer();
+		}
 	}
 }
