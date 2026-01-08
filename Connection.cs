@@ -5,9 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Net;
 using System.Collections.Concurrent;
-using NUnit.Framework;
 using System.Collections.Generic;
-using Unity.Collections.LowLevel.Unsafe;
 
 /*
  Script that communicates Unity apps using C# sockets.
@@ -53,6 +51,7 @@ public class Connection : MonoBehaviour
 	// If client
 	TcpClient tcpClient;
 	public DisplayServers displayServers;
+	private List<Action> onDisconnectCallbacks = new();
 
 	// If server
 	private List<Action> onClientConnectCallbacks = new();
@@ -91,6 +90,11 @@ public class Connection : MonoBehaviour
 	public void RegisterOnClientConnectCallback(Action callback) 
 	{
 		onClientConnectCallbacks.Add(callback);
+	}
+
+	public void RegisterOnDisconnectCallback(Action callback) 
+	{
+		onDisconnectCallbacks.Add(callback);
 	}
 
 	void ListenerFunc()
@@ -175,6 +179,9 @@ public class Connection : MonoBehaviour
 			if (debug)
 				Debug.Log("Closed connection with all clients.");
 		}
+
+		foreach (var callback in onDisconnectCallbacks)
+			callback();
 	}
 
 	void CloseServer() 
