@@ -213,6 +213,7 @@ public class UIState : MonoBehaviour
 
 		if (connection.side == Connection.Side.Server) 
 		{
+			lightButtons[0].onClick.Invoke();
 			soundVolumeButtons[soundVolumeButtons.Length / 2].onClick.Invoke();
 			lightIntensityButtons[lightIntensityButtons.Length / 2].onClick.Invoke();
 		}

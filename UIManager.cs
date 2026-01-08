@@ -8,7 +8,7 @@ public class UIManager : MonoBehaviour
     public GameObject soundCanvas;
     public GameObject environmentCanvas;
 
-	private void Start()
+    private void Start()
 	{
         if (connectionCanvas == null)
             GoToMainCanvas();
