@@ -38,6 +38,8 @@ public class DisplayServers : MonoBehaviour
 		loadingText.text = text_lookingForServers;
 		loadingIcon.SetActive(true);
 		loadingText.gameObject.SetActive(true);
+
+		connection.RegisterOnDisconnectCallback(OnDisconnectError);
 	}
 
 	public void Update()
